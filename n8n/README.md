@@ -36,4 +36,17 @@ n8n stores it encrypted. Saving the credential checks the key for free.
 No dependencies. The node sends only what you put in its fields, plus the agent key, to Xpenvo
 Agents. It never sends your prompts.
 
+## Development
+
+Written in TypeScript with n8n's own [`n8n-node` tool](https://docs.n8n.io/integrations/creating-nodes/build/n8n-node/):
+
+```
+npm ci
+npm run lint
+npm run build
+```
+
+Releases are built and published by GitHub Actions from
+[this repository](https://github.com/Joel-hub-dotcom/xpenvo-agents-sdk), with npm provenance.
+
 MIT licence. Questions: agents@xpenvo.com

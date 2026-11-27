@@ -47,6 +47,14 @@ jobs:
           echo "dir=$dir" >> "$GITHUB_OUTPUT"
       - name: Check the code parses
         run: for f in ${{ steps.pkg.outputs.dir }}/*.mjs ${{ steps.pkg.outputs.dir }}/*.js; do [ -e "$f" ] && node --check "$f"; done; true
+      - name: Lint and build (packages that have a build step, such as the n8n node)
+        working-directory: ${{ steps.pkg.outputs.dir }}
+        run: |
+          if node -e "process.exit(require('./package.json').scripts?.build ? 0 : 1)"; then
+            npm ci --no-audit --no-fund
+            npm run lint
+            npm run build
+          fi
       - name: Stage the release with provenance (goes live after approval on npmjs.com)
         working-directory: ${{ steps.pkg.outputs.dir }}
         run: npm stage publish . --access public --provenance
