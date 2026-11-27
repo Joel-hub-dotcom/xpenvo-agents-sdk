@@ -1,6 +1,6 @@
 {
   "name": "xpenvo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Hard spending limits for AI agents: helpers for the Xpenvo Agents proxy (OpenAI, Anthropic, Gemini, Mistral, OpenRouter, Azure OpenAI, Amazon Bedrock).",
   "type": "module",
   "main": "xpenvo.mjs",
@@ -11,6 +11,7 @@
   "engines": { "node": ">=18" },
   "keywords": ["ai", "agents", "llm", "budget", "spending-limit", "cost", "openai", "anthropic", "gemini", "mistral", "openrouter", "bedrock", "azure-openai", "guardrails"],
   "homepage": "https://agents.xpenvo.com/docs",
+  "repository": { "type": "git", "url": "git+https://github.com/Joel-hub-dotcom/xpenvo-agents-sdk.git", "directory": "js" },
   "bugs": { "email": "agents@xpenvo.com" },
   "author": "Xpenvo (https://agents.xpenvo.com)",
   "license": "MIT"

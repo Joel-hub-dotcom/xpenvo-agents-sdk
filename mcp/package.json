@@ -1,6 +1,6 @@
 {
   "name": "xpenvo-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MCP server for Xpenvo Agents: lets an AI agent see what its budget has left, and check and record tool spending against a hard limit.",
   "type": "module",
   "bin": { "xpenvo-mcp": "cli.mjs" },
@@ -10,6 +10,7 @@
   "mcpName": "com.xpenvo/agents",
   "keywords": ["mcp", "model-context-protocol", "mcp-server", "ai", "agents", "budget", "spending-limit", "cost", "claude-code", "cursor"],
   "homepage": "https://agents.xpenvo.com/docs",
+  "repository": { "type": "git", "url": "git+https://github.com/Joel-hub-dotcom/xpenvo-agents-sdk.git", "directory": "mcp" },
   "bugs": { "email": "agents@xpenvo.com" },
   "author": "Xpenvo (https://agents.xpenvo.com)",
   "license": "MIT"

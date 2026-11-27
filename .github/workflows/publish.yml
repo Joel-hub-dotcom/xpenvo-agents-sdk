@@ -1,0 +1,75 @@
+# Publishes a package when a release tag is pushed:
+#   js-v1.2.3 -> npm "xpenvo"   n8n-v1.2.3 -> npm "n8n-nodes-xpenvo"
+#   mcp-v1.2.3 -> npm "xpenvo-mcp"   python-v1.2.3 -> PyPI "xpenvo"
+# No tokens are stored anywhere: npm and PyPI trust this exact workflow (trusted publishing, OIDC),
+# and every release gets a public provenance record linking it to this repository and commit.
+name: Publish
+
+on:
+  push:
+    tags: ['js-v*', 'n8n-v*', 'mcp-v*', 'python-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    if: ${{ !startsWith(github.ref_name, 'python-v') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # lets npm check this run is really this workflow in this repository
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Use an npm that supports trusted publishing
+        run: npm install -g npm@^11.5.1
+      - name: Pick the package and check the version matches the tag
+        id: pkg
+        run: |
+          case "$GITHUB_REF_NAME" in
+            js-v*) dir=js ;;
+            n8n-v*) dir=n8n ;;
+            mcp-v*) dir=mcp ;;
+            *) echo "Unknown tag $GITHUB_REF_NAME"; exit 1 ;;
+          esac
+          want="${GITHUB_REF_NAME#*-v}"
+          have="$(node -p "require('./$dir/package.json').version")"
+          if [ "$want" != "$have" ]; then echo "Tag says $want but $dir/package.json says $have"; exit 1; fi
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+      - name: Check the code parses
+        run: for f in ${{ steps.pkg.outputs.dir }}/*.mjs ${{ steps.pkg.outputs.dir }}/*.js; do [ -e "$f" ] && node --check "$f"; done; true
+      - name: Publish with provenance
+        working-directory: ${{ steps.pkg.outputs.dir }}
+        run: npm publish --access public --provenance
+
+  pypi:
+    if: ${{ startsWith(github.ref_name, 'python-v') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # lets PyPI check this run is really this workflow in this repository
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Check the version matches the tag, and build
+        working-directory: python
+        run: |
+          want="${GITHUB_REF_NAME#python-v}"
+          have="$(python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")"
+          if [ "$want" != "$have" ]; then echo "Tag says $want but pyproject.toml says $have"; exit 1; fi
+          python -m pip install --upgrade build
+          python -m build
+      - name: Publish to PyPI (with attestations)
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: python/dist

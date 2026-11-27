@@ -19,7 +19,7 @@
  * protocol channel); never prints the key. Run and customer ids must be your own ids, never an email.
  */
 
-const VERSION = '0.1.0'
+const VERSION = '0.1.1'
 const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
 const BASE = (process.env.XPENVO_BASE_URL || 'https://agents.xpenvo.com').replace(/\/+$/, '')
 const TAG = /^[A-Za-z0-9_.:-]{1,64}$/
