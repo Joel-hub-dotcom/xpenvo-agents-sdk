@@ -3,6 +3,8 @@
 #   mcp-v1.2.3 -> npm "xpenvo-mcp"   python-v1.2.3 -> PyPI "xpenvo"
 # No tokens are stored anywhere: npm and PyPI trust this exact workflow (trusted publishing, OIDC),
 # and every release gets a public provenance record linking it to this repository and commit.
+# npm releases are staged: nothing goes live until the maintainer approves it on npmjs.com with
+# their security key, so a stolen GitHub login alone can never ship a package.
 name: Publish
 
 on:
@@ -26,9 +28,10 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+          check-latest: true
           registry-url: https://registry.npmjs.org
-      - name: Use an npm that supports trusted publishing
-        run: npm install -g npm@^11.5.1
+      - name: Use an npm that supports staged publishing
+        run: npm install -g npm@^12
       - name: Pick the package and check the version matches the tag
         id: pkg
         run: |
@@ -44,9 +47,9 @@ jobs:
           echo "dir=$dir" >> "$GITHUB_OUTPUT"
       - name: Check the code parses
         run: for f in ${{ steps.pkg.outputs.dir }}/*.mjs ${{ steps.pkg.outputs.dir }}/*.js; do [ -e "$f" ] && node --check "$f"; done; true
-      - name: Publish with provenance
+      - name: Stage the release with provenance (goes live after approval on npmjs.com)
         working-directory: ${{ steps.pkg.outputs.dir }}
-        run: npm publish --access public --provenance
+        run: npm stage publish . --access public --provenance
 
   pypi:
     if: ${{ startsWith(github.ref_name, 'python-v') }}
