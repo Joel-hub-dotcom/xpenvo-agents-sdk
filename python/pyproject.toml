@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xpenvo"
+version = "0.1.0"
+description = "Hard spending limits for AI agents: helpers for the Xpenvo Agents proxy (OpenAI, Anthropic, Gemini, Mistral, OpenRouter, Azure OpenAI, Amazon Bedrock)."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Xpenvo", email = "agents@xpenvo.com" }]
+keywords = ["ai", "agents", "llm", "budget", "spending limit", "cost", "openai", "anthropic", "gemini", "guardrails"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Intended Audience :: Developers",
+  "Topic :: Software Development :: Libraries",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://agents.xpenvo.com"
+Documentation = "https://agents.xpenvo.com/docs"
+Security = "https://agents.xpenvo.com/security"
+
+[tool.setuptools]
+py-modules = ["xpenvo"]
