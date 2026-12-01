@@ -34,4 +34,4 @@ address or other personal data in run, step or customer labels; use your own ids
 
 Setup guide: https://agents.xpenvo.com/docs · Security: https://agents.xpenvo.com/security
 
-Xpenvo Agents is in a free private beta: https://agents.xpenvo.com
+Xpenvo Agents is free to start: https://agents.xpenvo.com
