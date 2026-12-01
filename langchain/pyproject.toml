@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "langchain-xpenvo"
+version = "0.1.0"
+description = "Hard spending limits for LangChain and LangGraph agents: Xpenvo Agents middleware, model helpers, tool-cost charging and typed budget errors."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Xpenvo", email = "agents@xpenvo.com" }]
+keywords = ["langchain", "langgraph", "agents", "middleware", "llm", "budget", "spending limit", "cost", "guardrails", "xpenvo"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Operating System :: OS Independent",
+  "Intended Audience :: Developers",
+  "Topic :: Software Development :: Libraries",
+  "Typing :: Typed",
+]
+dependencies = [
+  "langchain-core>=1.0,<2",
+  "httpx>=0.25,<1",
+  "xpenvo>=0.1.1,<0.2",
+]
+
+[project.optional-dependencies]
+agents = ["langchain>=1.0,<2"]
+openai = ["langchain-openai>=1.0,<2"]
+anthropic = ["langchain-anthropic>=1.0,<2"]
+all = ["langchain>=1.0,<2", "langchain-openai>=1.0,<2", "langchain-anthropic>=1.0,<2"]
+test = ["pytest>=8", "pytest-asyncio>=0.23", "langchain>=1.0,<2", "langchain-openai>=1.0,<2", "langchain-anthropic>=1.0,<2"]
+
+[project.urls]
+Homepage = "https://agents.xpenvo.com"
+Documentation = "https://agents.xpenvo.com/guides/langgraph-budget"
+Security = "https://agents.xpenvo.com/security"
+Source = "https://github.com/Joel-hub-dotcom/xpenvo-agents-sdk/tree/main/langchain"
+Issues = "https://github.com/Joel-hub-dotcom/xpenvo-agents-sdk/issues"
+Changelog = "https://github.com/Joel-hub-dotcom/xpenvo-agents-sdk/releases"
+
+[tool.setuptools]
+packages = ["langchain_xpenvo"]
+
+[tool.setuptools.package-data]
+langchain_xpenvo = ["py.typed"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
