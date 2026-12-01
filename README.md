@@ -9,7 +9,7 @@ small pieces that run on your side, so you can read exactly what they send.
 | --- | --- | --- |
 | [`js/`](js) | JavaScript and TypeScript SDK | `npm install xpenvo` |
 | [`python/`](python) | Python SDK | `pip install xpenvo` |
-| [`n8n/`](n8n) | n8n community node | `n8n-nodes-xpenvo` (Settings, Community Nodes) |
+| [n8n-nodes-xpenvo](https://github.com/Joel-hub-dotcom/n8n-nodes-xpenvo) (own repository) | n8n community node | `n8n-nodes-xpenvo` (Settings, Community Nodes) |
 | [`mcp/`](mcp) | MCP server for Claude Code, Cursor and other MCP clients | `npx -y xpenvo-mcp` |
 | [`langchain/`](langchain) | LangChain and LangGraph: agent middleware, model helpers, tool-cost charging, typed budget errors | `pip install langchain-xpenvo` |
 

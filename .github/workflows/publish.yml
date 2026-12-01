@@ -1,5 +1,5 @@
 # Publishes a package when a release tag is pushed:
-#   js-v1.2.3 -> npm "xpenvo"   n8n-v1.2.3 -> npm "n8n-nodes-xpenvo"
+#   js-v1.2.3 -> npm "xpenvo"   (the n8n node publishes from its own repository, n8n-nodes-xpenvo)
 #   mcp-v1.2.3 -> npm "xpenvo-mcp"   python-v1.2.3 -> PyPI "xpenvo"
 #   langchain-v1.2.3 -> PyPI "langchain-xpenvo" (tests run first)
 # No tokens are stored anywhere: npm and PyPI trust this exact workflow (trusted publishing, OIDC),
@@ -10,14 +10,14 @@ name: Publish
 
 on:
   push:
-    tags: ['js-v*', 'n8n-v*', 'mcp-v*', 'python-v*', 'langchain-v*']
+    tags: ['js-v*', 'mcp-v*', 'python-v*', 'langchain-v*']
 
 permissions:
   contents: read
 
 jobs:
   npm:
-    if: ${{ startsWith(github.ref_name, 'js-v') || startsWith(github.ref_name, 'n8n-v') || startsWith(github.ref_name, 'mcp-v') }}
+    if: ${{ startsWith(github.ref_name, 'js-v') || startsWith(github.ref_name, 'mcp-v') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -38,7 +38,6 @@ jobs:
         run: |
           case "$GITHUB_REF_NAME" in
             js-v*) dir=js ;;
-            n8n-v*) dir=n8n ;;
             mcp-v*) dir=mcp ;;
             *) echo "Unknown tag $GITHUB_REF_NAME"; exit 1 ;;
           esac
