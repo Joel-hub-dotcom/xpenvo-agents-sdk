@@ -25,7 +25,7 @@ import urllib.request
 from typing import Any, Callable, Dict, Optional, TypeVar
 
 __all__ = ["Xpenvo", "SpendRefused", "reason", "REASONS", "new_run_id", "DEFAULT_BASE"]
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 DEFAULT_BASE = "https://agents.xpenvo.com"
 _TAG = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")
