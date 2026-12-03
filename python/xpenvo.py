@@ -25,7 +25,9 @@ import urllib.request
 from typing import Any, Callable, Dict, Optional, TypeVar
 
 __all__ = ["Xpenvo", "SpendRefused", "reason", "REASONS", "new_run_id", "DEFAULT_BASE"]
-__version__ = "0.1.2"
+__version__ = "0.1.3"
+# Cloudflare refuses Python's default client name (error 1010), so every request names itself.
+_AGENT = f"xpenvo-python/{__version__}"
 
 DEFAULT_BASE = "https://agents.xpenvo.com"
 _TAG = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")
@@ -196,7 +198,7 @@ class Xpenvo:
         """'pending', 'approved', 'denied', 'expired' or 'used'."""
         if not _APPROVAL.match(approval_id or ""):
             raise ValueError("xpenvo: not an approval id")
-        req = urllib.request.Request(f"{self.base}/v1/xpenvo/approvals/{approval_id}", headers={"X-Xpenvo-Key": self.key})
+        req = urllib.request.Request(f"{self.base}/v1/xpenvo/approvals/{approval_id}", headers={"X-Xpenvo-Key": self.key, "User-Agent": _AGENT})
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
                 return str(json.load(r).get("state", "pending"))
@@ -220,7 +222,7 @@ class Xpenvo:
     # ----- Spending that is not a model call -----
 
     def _call(self, method: str, path: str, body: Any = None) -> Dict[str, Any]:
-        h = {"X-Xpenvo-Key": self.key, "Content-Type": "application/json"}
+        h = {"X-Xpenvo-Key": self.key, "Content-Type": "application/json", "User-Agent": _AGENT}
         for name, v in (("X-Xpenvo-Run", self.run), ("X-Xpenvo-Step", self.step), ("X-Xpenvo-Customer", self.customer)):
             if v:
                 h[name] = v
