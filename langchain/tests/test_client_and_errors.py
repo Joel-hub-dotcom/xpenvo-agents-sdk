@@ -126,3 +126,16 @@ async def test_async_twins(fake: FakeXpenvo, client: XpenvoClient) -> None:
     with pytest.raises(XpenvoBudgetExceededError):
         await client.aspend("tool", usd=1)
     await client.aclose()
+
+
+def test_spend_once(fake: FakeXpenvo, client: XpenvoClient) -> None:
+    fake.on("POST", "/v1/xpenvo/spend", {"id": HOLD_ID, "state": "settled", "chargedUsd": 0.05},
+            refusal("duplicate_request", 409))
+    client.spend("sms", usd=0.05, once="evt_1Q2w3E")
+    assert fake.seen[-1].headers["x-xpenvo-once"] == "evt_1Q2w3E"
+    with pytest.raises(XpenvoRefusedError) as e:
+        client.spend("sms", usd=0.05, once="evt_1Q2w3E")
+    assert e.value.code == "duplicate_request"
+    with pytest.raises(ValueError, match="once"):
+        client.spend("sms", usd=0.05, once="has space")
+    assert len(fake.seen) == 2

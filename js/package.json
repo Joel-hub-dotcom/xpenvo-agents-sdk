@@ -1,6 +1,6 @@
 {
   "name": "xpenvo",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Hard spending limits for AI agents: helpers for the Xpenvo Agents proxy (OpenAI, Anthropic, Gemini, Mistral, OpenRouter, Azure OpenAI, Amazon Bedrock).",
   "type": "module",
   "main": "xpenvo.mjs",

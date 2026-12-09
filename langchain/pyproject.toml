@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "langchain-xpenvo"
-version = "0.1.0"
+version = "0.1.1"
 description = "Hard spending limits for LangChain and LangGraph agents: Xpenvo Agents middleware, model helpers, tool-cost charging and typed budget errors."
 readme = "README.md"
 requires-python = ">=3.10"

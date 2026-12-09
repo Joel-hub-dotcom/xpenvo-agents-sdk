@@ -13,6 +13,7 @@ from ._errors import XpenvoRefusedError, XpenvoUnavailableError
 __all__ = ["XpenvoClient", "resolve", "check_label"]
 
 _TAG = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")
+_ONCE = re.compile(r"^[A-Za-z0-9_.:/-]{1,128}$")
 _SPEND_ID = re.compile(r"^req_[0-9a-f]{24}$")
 _APPROVAL = re.compile(r"^apr_[0-9a-f]{16}$")
 _LABEL_BAD = re.compile(r"[^A-Za-z0-9_.:/-]")
@@ -81,7 +82,8 @@ class XpenvoClient:
 
     # ----- plumbing -----
 
-    def _headers(self, run: Optional[str], step: Optional[str], customer: Optional[str]) -> Dict[str, str]:
+    def _headers(self, run: Optional[str], step: Optional[str], customer: Optional[str],
+                 once: Optional[str] = None) -> Dict[str, str]:
         x = self.xpenvo
         h = {"X-Xpenvo-Key": x.key, "Content-Type": "application/json", "User-Agent": "langchain-xpenvo"}
         for name, v in (("X-Xpenvo-Run", run or x.run), ("X-Xpenvo-Step", step or x.step),
@@ -89,6 +91,10 @@ class XpenvoClient:
             v = check_label(name, v)
             if v:
                 h[name] = v
+        if once:
+            if not isinstance(once, str) or not _ONCE.match(once):
+                raise ValueError("langchain-xpenvo: once must be 1-128 letters, digits or _ . : / - (for example a Stripe event id)")
+            h["X-Xpenvo-Once"] = once
         return h
 
     def _client(self) -> httpx.Client:
@@ -169,16 +175,22 @@ class XpenvoClient:
 
     def spend(self, label: str, *, usd: Optional[float] = None, max_usd: Optional[float] = None,
               ttl_minutes: Optional[int] = None, run: Optional[str] = None, step: Optional[str] = None,
-              customer: Optional[str] = None) -> Dict[str, Any]:
-        """Charge a known price (usd=) or hold the most it could cost (max_usd=). Raises when refused."""
+              customer: Optional[str] = None, once: Optional[str] = None) -> Dict[str, Any]:
+        """
+        Charge a known price (usd=) or hold the most it could cost (max_usd=). Raises when refused.
+
+        once= is your own id for something that must only be paid for once (a Stripe event id, a job
+        id): a second spend with the same id within 24 hours raises XpenvoRefusedError with code
+        "duplicate_request" and is not charged.
+        """
         return self._request("POST", "/v1/xpenvo/spend", self._spend_body(label, usd, max_usd, ttl_minutes),
-                             {"run": run, "step": step, "customer": customer})
+                             {"run": run, "step": step, "customer": customer, "once": once})
 
     async def aspend(self, label: str, *, usd: Optional[float] = None, max_usd: Optional[float] = None,
                      ttl_minutes: Optional[int] = None, run: Optional[str] = None, step: Optional[str] = None,
-                     customer: Optional[str] = None) -> Dict[str, Any]:
+                     customer: Optional[str] = None, once: Optional[str] = None) -> Dict[str, Any]:
         return await self._arequest("POST", "/v1/xpenvo/spend", self._spend_body(label, usd, max_usd, ttl_minutes),
-                                    {"run": run, "step": step, "customer": customer})
+                                    {"run": run, "step": step, "customer": customer, "once": once})
 
     def settle(self, spend_id: str, usd: float, **labels: Optional[str]) -> Dict[str, Any]:
         """Charge the real cost of a hold and free the rest."""

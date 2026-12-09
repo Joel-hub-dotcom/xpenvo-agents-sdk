@@ -160,6 +160,7 @@ x.status()                                 # {"canSpend": True, "leftUsd": 14.2,
 x.spend("serpapi", usd=0.005)              # charge a known price, or raise
 hold = x.spend("browser", max_usd=0.50)    # hold the most it could cost, then
 x.settle(hold["id"], 0.12)                 # charge the real cost (or x.release(hold["id"]))
+x.spend("sms", usd=0.01, once=event_id)    # only once per id: a copy within 24 hours is refused
 ```
 
 Every method has an async twin: `astatus`, `aspend`, `asettle`, `arelease`.

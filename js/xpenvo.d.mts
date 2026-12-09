@@ -6,7 +6,7 @@ export type Reason =
   | 'over_budget' | 'request_limit' | 'customer_limit' | 'run_limit' | 'hourly_limit'
   | 'billing_inactive' | 'kill_switch' | 'key_paused' | 'budget_paused'
   | 'policy_provider' | 'policy_model' | 'policy_time' | 'customer_required'
-  | 'rate_limit' | 'loop_detected' | 'spend_spike'
+  | 'rate_limit' | 'loop_detected' | 'spend_spike' | 'duplicate_request'
   | 'approval_required' | 'approval_pending' | 'approval_denied' | 'approval_limit'
 
 export type ApprovalState = 'pending' | 'approved' | 'denied' | 'expired' | 'used'
@@ -22,6 +22,11 @@ export interface XpenvoOptions {
   step?: string
   /** Your own id for the end customer (never an email address). */
   customer?: string
+  /**
+   * An id for something that must only happen once, such as a Stripe event id. The first request
+   * with it is sent; copies within 24 hours are stopped (409 duplicate_request) and not charged.
+   */
+  once?: string
   /** Wait for a person to approve a big request, then resend it. Default true. */
   waitForApproval?: boolean
   /** Give up waiting for approval after this long. Default 10 minutes. */

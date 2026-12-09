@@ -49,6 +49,7 @@ export const REASONS = {
   approval_pending: 'Still waiting for approval.',
   approval_denied: 'A person denied this request.',
   approval_limit: 'Too many approvals are waiting.',
+  duplicate_request: 'A request with this once id was already sent, so this copy was stopped and not charged.',
 }
 
 /** A random run id, for the Flight Recorder. */
@@ -62,6 +63,13 @@ function checkTag(name, v) {
   if (typeof v !== 'string' || !TAG.test(v) || v.includes('@')) {
     throw new TypeError(`xpenvo: ${name} must be 1-64 letters, digits, _ . : or - (and never an email address)`)
   }
+  return v
+}
+
+const ONCE = /^[A-Za-z0-9_.:/-]{1,128}$/
+function checkOnce(v) {
+  if (v === undefined || v === null || v === '') return undefined
+  if (typeof v !== 'string' || !ONCE.test(v)) throw new TypeError('xpenvo: once must be 1-128 letters, digits, _ . : / or - (for example a Stripe event id)')
   return v
 }
 
@@ -111,6 +119,9 @@ function directRequest(req, base) {
  * @param {string} [o.run]          a run id: every request with the same id is one run in the Flight Recorder
  * @param {string} [o.step]         a label for the current step of the run
  * @param {string} [o.customer]     your own id for the end customer this request is for
+ * @param {string} [o.once]         an id for something that must only happen once (for example a Stripe
+ *                                  event id): the first request with it is sent, copies within 24 hours
+ *                                  are stopped (409 duplicate_request) and not charged. Use x.with({ once })
  * @param {boolean} [o.waitForApproval] wait for a person to approve a big request (default true)
  * @param {number} [o.approvalTimeoutMs] give up waiting after this long (default 10 minutes)
  * @param {number} [o.pollMs]       how often to check an approval (default 5 seconds)
@@ -130,6 +141,7 @@ export function xpenvo(o) {
   const opts = {
     key: o.key, base,
     run: checkTag('run', o.run), step: checkTag('step', o.step), customer: checkTag('customer', o.customer),
+    once: checkOnce(o.once),
     waitForApproval: o.waitForApproval !== false,
     approvalTimeoutMs: o.approvalTimeoutMs ?? 10 * 60_000,
     pollMs: Math.max(1000, o.pollMs ?? 5000),
@@ -184,12 +196,13 @@ export function xpenvo(o) {
       if (opts.run) h['X-Xpenvo-Run'] = opts.run
       if (opts.step) h['X-Xpenvo-Step'] = opts.step
       if (opts.customer) h['X-Xpenvo-Customer'] = opts.customer
+      if (opts.once) h['X-Xpenvo-Once'] = opts.once
       if (opts.fallback.length) h['X-Xpenvo-Fallback-Model'] = opts.fallback.join(',')
       if (opts.failOpen) h['X-Xpenvo-Fail-Open'] = 'true'
       return h
     },
 
-    /** The same settings with a different run, step or customer. */
+    /** The same settings with a different run, step, customer or once id. */
     with(change) {
       return xpenvo({ ...o, ...change })
     },

@@ -18,6 +18,8 @@ Model calls get their limit by pointing the agent's provider base URL at Xpenvo
 
 The same budgets, per-run and per-customer limits, approvals and kill switch apply as for model calls.
 
+`xpenvo_charge` and `xpenvo_hold` take an optional `once` id (for example a job id): a second charge or hold with the same id within 24 hours is refused and not charged.
+
 ## Setup
 
 Create an agent key under **Agent keys** in the Xpenvo dashboard, then add the server to your client.

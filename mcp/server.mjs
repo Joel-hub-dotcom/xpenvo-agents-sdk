@@ -19,7 +19,7 @@
  * protocol channel); never prints the key. Run and customer ids must be your own ids, never an email.
  */
 
-const VERSION = '0.1.1'
+const VERSION = '0.1.2'
 const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
 const BASE = (process.env.XPENVO_BASE_URL || 'https://agents.xpenvo.com').replace(/\/+$/, '')
 const TAG = /^[A-Za-z0-9_.:-]{1,64}$/
@@ -45,12 +45,21 @@ const REASONS = {
   approval_pending: 'Still waiting for a person to approve this.',
   approval_denied: 'A person denied this.',
   approval_limit: 'Too many approvals are waiting.',
+  duplicate_request: 'This once id was already used, so this copy was stopped and not charged.',
   invalid_xpenvo_key: 'The agent key is missing, wrong or switched off.',
 }
 
 const ids = {
   run: { type: 'string', description: 'Your own id for this agent run, to apply per-run limits. Never personal data.' },
   customer: { type: 'string', description: 'Your own id for the end customer, to apply per-customer limits. Never an email address.' },
+}
+const onceProp = { once: { type: 'string', description: 'Optional: your own id for something that must only be paid for once, such as a Stripe event id or a job id. A second charge or hold with the same id within 24 hours is refused and not charged.' } }
+const ONCE = /^[A-Za-z0-9_.:/-]{1,128}$/
+function once(v) {
+  if (v === undefined || v === null || v === '') return null
+  const s = String(v).trim()
+  if (!ONCE.test(s)) throw new InputError('once must be 1-128 letters, digits or _ . : / - (for example a Stripe event id)')
+  return s
 }
 
 const TOOLS = [
@@ -71,6 +80,7 @@ const TOOLS = [
         label: { type: 'string', description: 'Short name of the tool or service, e.g. "serpapi". Letters, digits and _ . : / - only.' },
         usd: { type: 'number', minimum: 0, maximum: 10000, description: 'The cost in US dollars' },
         ...ids,
+        ...onceProp,
       },
       required: ['label', 'usd'],
       additionalProperties: false,
@@ -88,6 +98,7 @@ const TOOLS = [
         maxUsd: { type: 'number', minimum: 0, maximum: 10000, description: 'The most it could cost, in US dollars' },
         ttlMinutes: { type: 'integer', minimum: 1, maximum: 1440, description: 'How long to hold it (default 15)' },
         ...ids,
+        ...onceProp,
       },
       required: ['label', 'maxUsd'],
       additionalProperties: false,
@@ -151,6 +162,8 @@ export async function callTool(name, args = {}, fetchImpl = fetch) {
     const customer = tag('customer', a.customer, process.env.XPENVO_CUSTOMER)
     if (run) headers['X-Xpenvo-Run'] = run
     if (customer) headers['X-Xpenvo-Customer'] = customer
+    const onceId = name === 'xpenvo_charge' || name === 'xpenvo_hold' ? once(a.once) : null
+    if (onceId) headers['X-Xpenvo-Once'] = onceId
     const label = () => {
       const l = String(a.label ?? '').trim()
       if (!LABEL.test(l)) throw new InputError('label: 1-64 letters, digits or _ . : / -')

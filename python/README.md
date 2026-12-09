@@ -31,6 +31,10 @@ What it does:
 6. checks and records spending that is not a model call, such as tools and search APIs (`x.spend`),
 7. tells you how much the key can still spend (`x.status()`).
 
+**Send only once.** For work that must happen once, such as handling a Stripe webhook, use
+`x.with_(once=event.id)`. The first request with that id is sent; copies within 24 hours are
+stopped before the provider with `duplicate_request` and not charged.
+
 Your prompts and answers go only to Xpenvo and your provider, exactly as before. Never put an email
 address or other personal data in run, step or customer labels; use your own ids.
 

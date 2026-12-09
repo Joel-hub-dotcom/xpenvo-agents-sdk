@@ -25,7 +25,7 @@ import urllib.request
 from typing import Any, Callable, Dict, Optional, TypeVar
 
 __all__ = ["Xpenvo", "SpendRefused", "reason", "REASONS", "new_run_id", "DEFAULT_BASE"]
-__version__ = "0.1.3"
+__version__ = "0.1.4"
 # Cloudflare refuses Python's default client name (error 1010), so every request names itself.
 _AGENT = f"xpenvo-python/{__version__}"
 
@@ -36,6 +36,7 @@ _AZURE = re.compile(r"^[a-z0-9][a-z0-9-]{1,62}$")
 _REGION = re.compile(r"^[a-z]{2}(-gov)?-[a-z]+-\d$")
 _BASE = re.compile(r"^(https://.+|http://(localhost|127\.0\.0\.1)(:\d+)?)$")
 _MODEL = re.compile(r"^[A-Za-z0-9_.:/-]{1,128}$")
+_ONCE = re.compile(r"^[A-Za-z0-9_.:/-]{1,128}$")
 T = TypeVar("T")
 
 REASONS: Dict[str, str] = {
@@ -59,6 +60,7 @@ REASONS: Dict[str, str] = {
     "approval_pending": "Still waiting for approval.",
     "approval_denied": "A person denied this request.",
     "approval_limit": "Too many approvals are waiting.",
+    "duplicate_request": "A request with this once id was already sent, so this copy was stopped and not charged.",
 }
 
 
@@ -127,6 +129,7 @@ class Xpenvo:
         poll: float = 5.0,
         fallback_model: Any = None,
         fail_open: bool = False,
+        once: Optional[str] = None,
     ) -> None:
         if not isinstance(key, str) or not key:
             raise ValueError("xpenvo: key is required")
@@ -146,6 +149,11 @@ class Xpenvo:
         if len(self.fallback_model) > 3 or any(not _MODEL.match(m) for m in self.fallback_model):
             raise ValueError("xpenvo: fallback_model takes up to three model names")
         self.fail_open = bool(fail_open)
+        if once is not None and once != "" and (not isinstance(once, str) or not _ONCE.match(once)):
+            raise ValueError("xpenvo: once must be 1-128 letters, digits, _ . : / or - (for example a Stripe event id)")
+        # Something that must only happen once (a Stripe event id): copies within 24 hours are
+        # stopped with 409 duplicate_request and not charged. Use x.with_(once=event_id).
+        self.once = once or None
 
     def __repr__(self) -> str:  # never print the key
         return f"Xpenvo(base={self.base!r}, run={self.run!r}, step={self.step!r}, customer={self.customer!r})"
@@ -178,6 +186,8 @@ class Xpenvo:
             h["X-Xpenvo-Step"] = self.step
         if self.customer:
             h["X-Xpenvo-Customer"] = self.customer
+        if self.once:
+            h["X-Xpenvo-Once"] = self.once
         if self.fallback_model:
             h["X-Xpenvo-Fallback-Model"] = ",".join(self.fallback_model)
         if self.fail_open:
@@ -190,7 +200,7 @@ class Xpenvo:
         """The same settings with a different run, step or customer."""
         o = dict(key=self.key, base=self.base, run=self.run, step=self.step, customer=self.customer,
                  wait_for_approval=self.wait, approval_timeout=self.approval_timeout, poll=self.poll,
-                 fallback_model=self.fallback_model, fail_open=self.fail_open)
+                 fallback_model=self.fallback_model, fail_open=self.fail_open, once=self.once)
         o.update(change)
         return Xpenvo(**o)
 
@@ -223,7 +233,7 @@ class Xpenvo:
 
     def _call(self, method: str, path: str, body: Any = None) -> Dict[str, Any]:
         h = {"X-Xpenvo-Key": self.key, "Content-Type": "application/json", "User-Agent": _AGENT}
-        for name, v in (("X-Xpenvo-Run", self.run), ("X-Xpenvo-Step", self.step), ("X-Xpenvo-Customer", self.customer)):
+        for name, v in (("X-Xpenvo-Run", self.run), ("X-Xpenvo-Step", self.step), ("X-Xpenvo-Customer", self.customer), ("X-Xpenvo-Once", self.once)):
             if v:
                 h[name] = v
         data = None if body is None else json.dumps(body).encode()

@@ -1,6 +1,6 @@
 {
   "name": "xpenvo-mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "MCP server for Xpenvo Agents: lets an AI agent see what its budget has left, and check and record tool spending against a hard limit.",
   "type": "module",
   "bin": { "xpenvo-mcp": "cli.mjs" },
