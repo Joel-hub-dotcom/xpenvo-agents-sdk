@@ -32,7 +32,7 @@ from .models import chat_anthropic, chat_openai, xpenvo_kwargs
 if TYPE_CHECKING:
     from .middleware import XpenvoMiddleware
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 __all__ = [
     "Xpenvo",

@@ -2,7 +2,7 @@
 
 Hard spending limits for AI agents. This is the small helper library for
 [Xpenvo Agents](https://agents.xpenvo.com): it points your existing provider SDK at Xpenvo, adds your
-agent key, waits for approvals and tells you why a request was stopped.
+Xpenvo key, waits for approvals and tells you why a request was stopped.
 
 You keep using your provider's own SDK (OpenAI, Anthropic, Gemini, Mistral, OpenRouter, Azure OpenAI,
 Amazon Bedrock). No dependencies. Node 18+, Deno, Bun and Cloudflare Workers.
@@ -22,7 +22,7 @@ const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, baseURL: x.baseU
 What it does:
 
 1. gives the Xpenvo address for each provider (`x.baseURL('anthropic')`, `x.baseURL('azure', 'my-resource')` ...),
-2. adds your agent key and the optional run, step and end-customer labels,
+2. adds your Xpenvo key and the optional run, step and end-customer labels,
 3. waits for a person to approve a big request, then sends it again,
 4. tells you, in plain words, why Xpenvo stopped a request (`reason(err)`, `REASONS`),
 5. names cheaper fallback models and chooses fail-open or fail-closed,

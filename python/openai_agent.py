@@ -2,7 +2,7 @@
 
 1. Save this file and xpenvo.py (https://agents.xpenvo.com/sdk/xpenvo.py) in the same folder.
 2. pip install openai
-3. Set XPENVO_KEY (your agent key) and OPENAI_API_KEY (your own OpenAI key), then: python openai_agent.py
+3. Set XPENVO_KEY (your Xpenvo key) and OPENAI_API_KEY (your own OpenAI key), then: python openai_agent.py
 """
 import os
 

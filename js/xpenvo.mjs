@@ -4,7 +4,7 @@
  *
  * It does a few small things for an agent that already uses a provider's own SDK:
  *   1. gives the Xpenvo address for each provider (baseURL),
- *   2. adds your agent key and the optional run, step and end-customer labels (headers),
+ *   2. adds your Xpenvo key and the optional run, step and end-customer labels (headers),
  *   3. waits for a person to approve a big request, then sends it again (fetch / withApproval),
  *   4. tells you why Xpenvo stopped a request (reason),
  *   5. names cheaper models to fall back to when money runs short (fallbackModel),
@@ -114,7 +114,7 @@ function directRequest(req, base) {
 
 /**
  * @param {object} o
- * @param {string} o.key            your Xpenvo agent key (xpv_...). Keep it in an environment variable.
+ * @param {string} o.key            your Xpenvo key (xpv_...). Keep it in an environment variable.
  * @param {string} [o.base]         Xpenvo address, default https://agents.xpenvo.com
  * @param {string} [o.run]          a run id: every request with the same id is one run in the Flight Recorder
  * @param {string} [o.step]         a label for the current step of the run

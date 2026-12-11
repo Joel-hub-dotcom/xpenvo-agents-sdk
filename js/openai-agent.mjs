@@ -1,7 +1,7 @@
 // A small agent that answers three questions as one run, with spending limits from Xpenvo.
 // 1. Save this file and xpenvo.mjs (https://agents.xpenvo.com/sdk/xpenvo.mjs) in the same folder.
 // 2. npm install openai
-// 3. Set XPENVO_KEY (your agent key) and OPENAI_API_KEY (your own OpenAI key), then: node openai-agent.mjs
+// 3. Set XPENVO_KEY (your Xpenvo key) and OPENAI_API_KEY (your own OpenAI key), then: node openai-agent.mjs
 import OpenAI from 'openai'
 import { xpenvo, newRunId, reason, REASONS } from './xpenvo.mjs'
 

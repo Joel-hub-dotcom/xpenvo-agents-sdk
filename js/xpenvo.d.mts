@@ -12,7 +12,7 @@ export type Reason =
 export type ApprovalState = 'pending' | 'approved' | 'denied' | 'expired' | 'used'
 
 export interface XpenvoOptions {
-  /** Your Xpenvo agent key (xpv_...). Keep it in an environment variable. */
+  /** Your Xpenvo key (xpv_...). Keep it in an environment variable. */
   key: string
   /** Default https://agents.xpenvo.com */
   base?: string

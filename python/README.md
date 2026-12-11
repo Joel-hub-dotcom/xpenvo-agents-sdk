@@ -2,7 +2,7 @@
 
 Hard spending limits for AI agents. This is the small helper library for
 [Xpenvo Agents](https://agents.xpenvo.com): it points your existing provider SDK at Xpenvo, adds your
-agent key, waits for approvals and tells you why a request was stopped.
+Xpenvo key, waits for approvals and tells you why a request was stopped.
 
 You keep using your provider's own SDK (OpenAI, Anthropic, Gemini, Mistral, OpenRouter, Azure OpenAI,
 Amazon Bedrock). One module, standard library only, Python 3.9+.
@@ -24,7 +24,7 @@ reply = x.with_approval(lambda: client.chat.completions.create(model="gpt-5-mini
 What it does:
 
 1. gives the Xpenvo address for each provider (`x.base_url("anthropic")`, `x.base_url("azure", "my-resource")` ...),
-2. adds your agent key and the optional run, step and end-customer labels,
+2. adds your Xpenvo key and the optional run, step and end-customer labels,
 3. waits for a person to approve a big request, then runs it again (`with_approval`),
 4. tells you, in plain words, why Xpenvo stopped a request (`reason(err)`, `REASONS`),
 5. names cheaper fallback models and chooses fail-open or fail-closed,

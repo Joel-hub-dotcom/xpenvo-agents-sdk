@@ -3,7 +3,7 @@ Xpenvo Agents for Python. One file, standard library only (Python 3.9+).
 
 It does a few small things for an agent that already uses a provider's own SDK:
   1. gives the Xpenvo address for each provider (base_url),
-  2. adds your agent key and the optional run, step and end-customer labels (headers),
+  2. adds your Xpenvo key and the optional run, step and end-customer labels (headers),
   3. waits for a person to approve a big request, then runs it again (with_approval),
   4. tells you why Xpenvo stopped a request (reason),
   5. names cheaper models to fall back to when money runs short (fallback_model),
@@ -25,7 +25,7 @@ import urllib.request
 from typing import Any, Callable, Dict, Optional, TypeVar
 
 __all__ = ["Xpenvo", "SpendRefused", "reason", "REASONS", "new_run_id", "DEFAULT_BASE"]
-__version__ = "0.1.4"
+__version__ = "0.1.5"
 # Cloudflare refuses Python's default client name (error 1010), so every request names itself.
 _AGENT = f"xpenvo-python/{__version__}"
 

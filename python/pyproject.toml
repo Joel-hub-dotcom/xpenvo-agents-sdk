@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "xpenvo"
-version = "0.1.4"
+version = "0.1.5"
 description = "Hard spending limits for AI agents: helpers for the Xpenvo Agents proxy (OpenAI, Anthropic, Gemini, Mistral, OpenRouter, Azure OpenAI, Amazon Bedrock)."
 readme = "README.md"
 requires-python = ">=3.9"

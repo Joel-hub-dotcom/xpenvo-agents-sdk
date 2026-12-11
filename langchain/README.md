@@ -3,7 +3,7 @@
 Hard spending limits for LangChain and LangGraph agents.
 
 [Xpenvo Agents](https://agents.xpenvo.com) is a proxy that sits between your agent and the model
-provider. It checks every model call against your limits **before** the call is sent: per agent key,
+provider. It checks every model call against your limits **before** the call is sent: per Xpenvo key,
 per run, per end customer, per hour and per request, plus a kill switch, loop pausing and approvals
 for big calls. This package plugs it into LangChain:
 
@@ -27,10 +27,10 @@ The base package needs only `langchain-core`. `agents` adds `langchain` (for `Xp
 `openai` and `anthropic` add the provider packages.
 
 Make a free account at [agents.xpenvo.com](https://agents.xpenvo.com), create a budget (for example
-$20 a day, $2 a run) and an agent key for it, then:
+$20 a day, $2 a run) and an Xpenvo key for it, then:
 
 ```bash
-export XPENVO_KEY=xpv_...            # your agent key
+export XPENVO_KEY=xpv_...            # your Xpenvo key
 export OPENAI_API_KEY=sk-...         # your own provider key, as usual
 ```
 
@@ -167,7 +167,7 @@ Every method has an async twin: `astatus`, `aspend`, `asettle`, `arelease`.
 
 ## Security and privacy
 
-* The agent key is sent only to Xpenvo, and only over HTTPS. It is never printed in `repr()`.
+* The Xpenvo key is sent only to Xpenvo, and only over HTTPS. It is never printed in `repr()`.
 * Your provider key is forwarded to the provider and never stored by Xpenvo.
 * Prompts, answers and tool inputs are never stored by Xpenvo and never sent anywhere new by this
   package. Tool charges send only a label (the tool name), the amount and your run, step and

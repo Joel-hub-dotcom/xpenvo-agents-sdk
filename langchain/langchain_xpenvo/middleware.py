@@ -64,7 +64,7 @@ class XpenvoMiddleware(AgentMiddleware):
     Spending limits for a LangChain agent. All arguments are optional.
 
     Who pays (pick one; the default reads XPENVO_KEY):
-      xpenvo / key / base   the agent key; the same key the model was made with (chat_openai etc.)
+      xpenvo / key / base   the Xpenvo key; the same key the model was made with (chat_openai etc.)
       client                an XpenvoClient to share between middlewares
 
     Labels (your own ids, never email addresses). Each is a string or fn(request) -> str:
