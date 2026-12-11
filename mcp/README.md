@@ -22,7 +22,7 @@ The same budgets, per-run and per-customer limits, approvals and kill switch app
 
 ## Setup
 
-Create an agent key under **Agent keys** in the Xpenvo dashboard, then add the server to your client.
+Create a key under **Xpenvo keys** at [agents.xpenvo.com/app](https://agents.xpenvo.com/app) (free to start), then add the server to your client.
 
 Claude Code:
 
@@ -49,7 +49,7 @@ ids, never an email address) and `XPENVO_BASE_URL`.
 
 ## Privacy
 
-No dependencies. The server sends only the tool arguments and your agent key to Xpenvo Agents,
+No dependencies. The server sends only the tool arguments and your Xpenvo key to Xpenvo Agents,
 and never your prompts. It never prints your key.
 
 MIT licence. Questions: agents@xpenvo.com

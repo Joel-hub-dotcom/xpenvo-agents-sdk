@@ -4,15 +4,15 @@
   "title": "Xpenvo Agents",
   "description": "See what an AI agent's budget has left, and check and record tool spending against hard limits.",
   "websiteUrl": "https://agents.xpenvo.com",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "xpenvo-mcp",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "transport": { "type": "stdio" },
       "environmentVariables": [
-        { "name": "XPENVO_KEY", "description": "An agent key (xpv_...) from the Xpenvo Agents dashboard", "isRequired": true, "isSecret": true }
+        { "name": "XPENVO_KEY", "description": "Your Xpenvo key (xpv_...). Create one under Xpenvo keys at https://agents.xpenvo.com/app", "isRequired": true, "isSecret": true }
       ]
     }
   ]

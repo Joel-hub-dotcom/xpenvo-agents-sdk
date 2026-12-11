@@ -1,7 +1,7 @@
 /**
  * Xpenvo Agents MCP server (stdio). No dependencies; Node 18+.
  *
- * Gives an AI agent five tools that use its own Xpenvo agent key:
+ * Gives an AI agent five tools that use its own Xpenvo key:
  *   xpenvo_status   what the key can still spend (free, changes nothing)
  *   xpenvo_charge   check a known tool cost against the budget and charge it
  *   xpenvo_hold     hold the most a tool call could cost
@@ -19,7 +19,7 @@
  * protocol channel); never prints the key. Run and customer ids must be your own ids, never an email.
  */
 
-const VERSION = '0.1.2'
+const VERSION = '0.1.3'
 const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
 const BASE = (process.env.XPENVO_BASE_URL || 'https://agents.xpenvo.com').replace(/\/+$/, '')
 const TAG = /^[A-Za-z0-9_.:-]{1,64}$/
@@ -46,7 +46,7 @@ const REASONS = {
   approval_denied: 'A person denied this.',
   approval_limit: 'Too many approvals are waiting.',
   duplicate_request: 'This once id was already used, so this copy was stopped and not charged.',
-  invalid_xpenvo_key: 'The agent key is missing, wrong or switched off.',
+  invalid_xpenvo_key: 'The Xpenvo key is missing, wrong or switched off. Check it under Xpenvo keys at https://agents.xpenvo.com/app',
 }
 
 const ids = {
@@ -141,7 +141,7 @@ function money(name, v) {
 
 async function xpenvo(method, path, body, headers, fetchImpl) {
   const key = process.env.XPENVO_KEY
-  if (!key) throw new InputError('XPENVO_KEY is not set. Add your agent key (xpv_...) to this MCP server\'s environment.')
+  if (!key) throw new InputError('XPENVO_KEY is not set. Create a key under Xpenvo keys at https://agents.xpenvo.com/app (free to start), then set it as XPENVO_KEY in this MCP server\'s settings.')
   const r = await fetchImpl(BASE + path, {
     method,
     headers: { 'X-Xpenvo-Key': key, 'User-Agent': `xpenvo-mcp/${VERSION}`, ...(body ? { 'content-type': 'application/json' } : {}), ...headers },
@@ -195,7 +195,7 @@ export async function callTool(name, args = {}, fetchImpl = fetch) {
     const data = name === 'xpenvo_status' ? res.json : { allowed: true, ...res.json }
     return { content: [{ type: 'text', text: JSON.stringify(data) }], structuredContent: data }
   }
-  const data = { allowed: false, status: res.status, reason: res.code, message: res.json?.error?.message || REASONS[res.code] || `Xpenvo answered ${res.status}` }
+  const data = { allowed: false, status: res.status, reason: res.code, message: (res.code === 'invalid_xpenvo_key' && REASONS[res.code]) || res.json?.error?.message || REASONS[res.code] || `Xpenvo answered ${res.status}` }
   if (res.approval) data.approvalId = res.approval
   return { content: [{ type: 'text', text: `Not allowed: ${data.message}${data.reason ? ` (${data.reason})` : ''}` }], structuredContent: data, isError: true }
 }
